@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #f5f4f0;
+      --color-surface: #ffffff;
+      --color-border: rgba(0,0,0,0.12);
+      --color-border-strong: rgba(0,0,0,0.25);
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #5f5e5a;
+      --color-text-tertiary: #8a8a85;
+      --color-input-bg: #f8f7f4;
+      --color-purple: #534AB7;
+      --color-purple-dark: #3C3489;
+      --color-purple-light: #EEEDFE;
+      --color-purple-text: #534AB7;
+      --color-error-bg: #FCEBEB;
+      --color-error-border: #F09595;
+      --color-error-text: #A32D2D;
+      --color-success-bg: #EAF3DE;
+      --color-success-border: #97C459;
+      --color-success-text: #3B6D11;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg: #1c1c1a;
+        --color-surface: #252523;
+        --color-border: rgba(255,255,255,0.1);
+        --color-border-strong: rgba(255,255,255,0.22);
+        --color-text-primary: #f0efe9;
+        --color-text-secondary: #a8a8a0;
+        --color-text-tertiary: #6a6a63;
+        --color-input-bg: #1e1e1c;
+        --color-purple-light: #26215C;
+        --color-purple-text: #AFA9EC;
+        --color-error-bg: #2a1010;
+        --color-error-border: #7a2020;
+        --color-error-text: #f09595;
+        --color-success-bg: #0e1f08;
+        --color-success-border: #3B6D11;
+        --color-success-text: #97C459;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem 4rem;
+    }
+
+    .reg-wrap { width: 100%; max-width: 520px; }
+
+    .reg-header { margin-bottom: 2rem; }
+
+    .accent-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--color-purple-light);
+      color: var(--color-purple-text);
+      border-radius: 99px;
+      padding: 3px 10px;
+      margin-bottom: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .reg-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.1rem;
+      font-weight: 400;
+      color: var(--color-text-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 0.3rem;
+    }
+
+    .reg-header p { font-size: 14px; color: var(--color-text-secondary); }
+
+    .reg-card {
+      background: var(--color-surface);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+
+    .field-group { margin-bottom: 1.25rem; position: relative; }
+
+    .field-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .hint { font-size: 11px; color: var(--color-text-tertiary); font-weight: 400; }
+
+    .field-group input {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      background: var(--color-input-bg);
+      color: var(--color-text-primary);
+      border: 0.5px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--color-purple);
+      box-shadow: 0 0 0 3px rgba(83,74,183,0.12);
+    }
+
+    .field-group.has-error input { border-color: #E24B4A; }
+    .field-group.is-valid input { border-color: #1D9E75; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 35px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      padding: 2px;
+      line-height: 1;
+      font-size: 18px;
+    }
+    .pw-toggle:hover { color: var(--color-text-primary); }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--color-error-text);
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-group.has-error .field-error { display: flex; }
+
+    .pw-strength { margin-top: 8px; display: none; }
+    .pw-strength-bar { height: 3px; border-radius: 99px; background: var(--color-border); overflow: hidden; margin-bottom: 4px; }
+    .pw-strength-fill { height: 100%; border-radius: 99px; width: 0%; transition: width 0.25s, background 0.25s; }
+    .pw-strength-label { font-size: 11px; color: var(--color-text-tertiary); }
+
+    .divider { border: none; border-top: 0.5px solid var(--color-border); margin: 1.5rem 0; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      background: var(--color-purple);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+    .submit-btn:hover { background: var(--color-purple-dark); }
+    .submit-btn:active { transform: scale(0.98); }
+
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+    .alert.error-box {
+      background: var(--color-error-bg);
+      border: 0.5px solid var(--color-error-border);
+    }
+    .alert.success-banner {
+      background: var(--color-success-bg);
+      border: 0.5px solid var(--color-success-border);
+      align-items: center;
+      gap: 10px;
+    }
+    .alert.error-box p { font-size: 13px; font-weight: 500; color: var(--color-error-text); margin-bottom: 6px; }
+    .alert.error-box ul { padding-left: 1.25rem; }
+    .alert.error-box li { font-size: 13px; color: var(--color-error-text); margin-bottom: 3px; }
+    .alert.success-banner span { font-size: 14px; color: var(--color-success-text); font-weight: 500; }
+    .alert.success-banner i { font-size: 20px; color: var(--color-success-text); }
+  </style>
+</head>
+<body>
+  <div class="reg-wrap">
+    <div class="reg-header">
+      <span class="accent-tag">UPCOMING EVENT</span>
+      <h1>Register for the Event</h1>
+      <p>All fields are required. You must be 18 or older to register.</p>
+    </div>
+
+    <div id="successBanner" class="alert success-banner" role="alert" style="display:none">
+      <i class="ti ti-circle-check" aria-hidden="true"></i>
+      <span>You're registered! Check your email for confirmation.</span>
+    </div>
+
+    <div id="errorBox" class="alert error-box" role="alert" style="display:none">
+      <p><i class="ti ti-alert-circle" style="font-size:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Please correct the following:</p>
+      <ul id="errorList"></ul>
+    </div>
+
+    <!--
+      Django integration:
+      Replace the div.reg-card contents with:
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="submit-btn">Register now</button>
+        </form>
+
+      Or render fields individually for full styling control (recommended):
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="field-group {% if form.full_name.errors %}has-error{% endif %}">
+            <label for="{{ form.full_name.id_for_label }}">Full name</label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}
+              <span class="field-error" style="display:flex">
+                <i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i>{{ error }}
+              </span>
+            {% endfor %}
+          </div>
+
+          ... repeat for email, age, password ...
+
+          <hr class="divider" />
+          <button type="submit" class="submit-btn">Register now</button>
+        </form>
+
+      Add this to your forms.py widgets to apply the correct CSS class:
+        widgets = {
+          'full_name': forms.TextInput(attrs={'class': 'dj-input', 'placeholder': 'Jane Santos'}),
+          'email':     forms.EmailInput(attrs={'class': 'dj-input', 'placeholder': 'jane@example.com'}),
+          'age':       forms.NumberInput(attrs={'class': 'dj-input', 'min': 18}),
+          'password':  forms.PasswordInput(attrs={'class': 'dj-input', 'id': 'password'}),
+        }
+    -->
+
+    <div class="reg-card">
+      <div class="field-group" id="fg-fullname">
+        <label for="fullname">Full name</label>
+        <input type="text" id="fullname" name="full_name" placeholder="Jane Santos" autocomplete="name" oninput="clearError('fg-fullname')" />
+        <span class="field-error" id="err-fullname">
+          <i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i><span></span>
+        </span>
+      </div>
+
+      <div class="field-group" id="fg-email">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="jane@example.com" autocomplete="email" oninput="clearError('fg-email')" />
+        <span class="field-error" id="err-email">
+          <i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i><span></span>
+        </span>
+      </div>
+
+      <div class="field-group" id="fg-age" style="max-width:180px">
+        <label for="age">Age <span class="hint">must be 18+</span></label>
+        <input type="number" id="age" name="age" placeholder="25" min="0" max="120" autocomplete="off" oninput="clearError('fg-age')" />
+        <span class="field-error" id="err-age">
+          <i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i><span></span>
+        </span>
+      </div>
+
+      <div class="field-group" id="fg-password">
+        <label for="password">Password <span class="hint">min. 8 characters</span></label>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" oninput="onPasswordInput()" />
+        <button class="pw-toggle" onclick="togglePw()" aria-label="Show password" id="pwToggle" type="button">
+          <i class="ti ti-eye" id="pwIcon" aria-hidden="true"></i>
+        </button>
+        <span class="field-error" id="err-password">
+          <i class="ti ti-alert-circle" style="font-size:13px" aria-hidden="true"></i><span></span>
+        </span>
+        <div class="pw-strength" id="pwStrength">
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+          <span class="pw-strength-label" id="pwLabel"></span>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <button class="submit-btn" onclick="handleSubmit()" type="button">Register now</button>
+    </div>
+  </div>
+
+  <script>
+    function setError(fgId, errId, msg) {
+      document.getElementById(fgId).classList.add('has-error');
+      document.getElementById(fgId).classList.remove('is-valid');
+      document.getElementById(errId).querySelector('span').textContent = msg;
+    }
+    function clearError(fgId) {
+      document.getElementById(fgId).classList.remove('has-error');
+    }
+    function setValid(fgId) {
+      document.getElementById(fgId).classList.remove('has-error');
+      document.getElementById(fgId).classList.add('is-valid');
+    }
+
+    function togglePw() {
+      const inp = document.getElementById('password');
+      const icon = document.getElementById('pwIcon');
+      const btn = document.getElementById('pwToggle');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'ti ti-eye-off';
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        inp.type = 'password';
+        icon.className = 'ti ti-eye';
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    function onPasswordInput() {
+      clearError('fg-password');
+      const val = document.getElementById('password').value;
+      const strengthEl = document.getElementById('pwStrength');
+      const fill = document.getElementById('pwFill');
+      const label = document.getElementById('pwLabel');
+      if (val.length === 0) { strengthEl.style.display = 'none'; return; }
+      strengthEl.style.display = 'block';
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (val.length >= 12) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/\d/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { pct: '20%', color: '#E24B4A', text: 'Very weak' },
+        { pct: '40%', color: '#EF9F27', text: 'Weak' },
+        { pct: '60%', color: '#EF9F27', text: 'Fair' },
+        { pct: '80%', color: '#1D9E75', text: 'Strong' },
+        { pct: '100%', color: '#0F6E56', text: 'Very strong' },
+      ];
+      const lvl = levels[Math.min(score, 4)];
+      fill.style.width = lvl.pct;
+      fill.style.background = lvl.color;
+      label.textContent = lvl.text;
+      label.style.color = lvl.color;
+    }
+
+    function handleSubmit() {
+      let errors = [];
+      let allValid = true;
+
+      const fullname = document.getElementById('fullname').value.trim();
+      if (!fullname) {
+        setError('fg-fullname', 'err-fullname', 'Full name is required.');
+        errors.push('Full name is required.'); allValid = false;
+      } else { setValid('fg-fullname'); }
+
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        setError('fg-email', 'err-email', 'Email address is required.');
+        errors.push('Email address is required.'); allValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError('fg-email', 'err-email', 'Enter a valid email address.');
+        errors.push('Enter a valid email address.'); allValid = false;
+      } else { setValid('fg-email'); }
+
+      const ageVal = document.getElementById('age').value;
+      const age = parseInt(ageVal, 10);
+      if (!ageVal) {
+        setError('fg-age', 'err-age', 'Age is required.');
+        errors.push('Age is required.'); allValid = false;
+      } else if (isNaN(age) || age < 18) {
+        setError('fg-age', 'err-age', 'You must be at least 18 years old to register.');
+        errors.push('You must be at least 18 years old to register.'); allValid = false;
+      } else { setValid('fg-age'); }
+
+      const password = document.getElementById('password').value;
+      if (!password) {
+        setError('fg-password', 'err-password', 'Password is required.');
+        errors.push('Password is required.'); allValid = false;
+      } else if (password.length < 8) {
+        setError('fg-password', 'err-password', 'Password must be at least 8 characters long.');
+        errors.push('Password must be at least 8 characters long.'); allValid = false;
+      } else { setValid('fg-password'); }
+
+      const errorBox = document.getElementById('errorBox');
+      const successBanner = document.getElementById('successBanner');
+
+      if (!allValid) {
+        document.getElementById('errorList').innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+        errorBox.style.display = 'block';
+        successBanner.style.display = 'none';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      errorBox.style.display = 'none';
+      successBanner.style.display = 'flex';
+      successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      ['fullname','email','age','password'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('pwStrength').style.display = 'none';
+      ['fg-fullname','fg-email','fg-age','fg-password'].forEach(id => {
+        document.getElementById(id).classList.remove('is-valid');
+      });
+    }
+  </script>
+</body>
+</html>
